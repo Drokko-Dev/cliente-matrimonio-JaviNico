@@ -252,8 +252,15 @@
   /* Vestimenta */
   .vestimenta{ text-align:center; background:var(--lino-2); }
   .paleta{ display:flex; justify-content:center; gap:14px; margin:36px 0 26px; flex-wrap:wrap; }
+  .paletas{ display:flex; justify-content:center; align-items:flex-start; gap:18px 56px; flex-wrap:wrap; margin-top:30px; }
+  .grupo-paleta .paleta{ margin:14px 0 0; }
+  .paleta-titulo{ margin:0; font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:var(--dorado); }
   .chip{ width:44px; height:44px; border-radius:50%; border:3px solid var(--crema); box-shadow:0 4px 12px rgba(46,43,36,0.15); }
-  .chip.evitar{ border:1px solid var(--linea); }
+  .chip.evitar{ position:relative; border:1px solid var(--linea); }
+  .chip.evitar::after{
+    content:""; position:absolute; left:50%; top:-4px; bottom:-4px; width:2px;
+    background:#B5544A; transform:translateX(-50%) rotate(45deg); border-radius:2px;
+  }
   .nota{
     max-width:520px; margin:36px auto 0; color:var(--carbon-suave); font-size:16px;
   }
@@ -334,7 +341,7 @@
   <p class="eyebrow">Te invitamos a nuestro matrimonio</p>
   <h1 class="hero-nombres script">Javiera <span class="amp">&amp;</span> Nicolás</h1>
   <p class="hero-fecha">27 · 03 · 2027</p>
-  <p class="hero-lugar">Casa Granada, Paine — Horario por confirmar</p>
+  <p class="hero-lugar">Casa Granada, Paine — 18:00 hrs</p>
 
   <div class="scroll-cue"><span>Desliza</span><div class="linea"></div></div>
 </header>
@@ -382,7 +389,7 @@
         <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.4"/></svg>
         <h3>Ceremonia y Recepción</h3>
         <p class="info"><strong>Casa Granada</strong><br>Paine, Región Metropolitana</p>
-        <p class="info">Sábado 27 de marzo, 2027<br><strong>Horario por confirmar</strong></p>
+        <p class="info">Sábado 27 de marzo, 2027<br><strong>18:00 hrs</strong></p>
         <a class="boton" href="https://www.google.com/maps/search/?api=1&query=Casa+Granada+Paine+Chile" target="_blank" rel="noopener">Cómo llegar</a>
       </div>
       <div class="tarjeta">
@@ -402,13 +409,24 @@
       <p class="eyebrow">Dress Code</p>
       <h2 class="display">Formal Elegante</h2>
     </div>
-    <p class="nota">Por favor, evita estos colores: el blanco, marfil, tonos pasteles y plateados, reservados para la novia. ¡Ven cómodo y elegante!</p>
-    <div class="paleta">
-      <div class="chip evitar" style="background:#FFFFFF"></div>
-      <div class="chip evitar" style="background:#F3EBDD"></div>
-      <div class="chip evitar" style="background:#FCE9EF"></div>
-      <div class="chip evitar" style="background:#E4F1FA"></div>
-      <div class="chip evitar" style="background:radial-gradient(circle at 32% 28%, #FFFFFF 0%, #EEF0F3 18%, #C9CED4 52%, #A9AFB7 80%, #D6DADF 100%)"></div>
+    <p class="nota">Por favor, evita estos colores: el blanco, marfil, tonos pasteles y plateados, reservados para la novia, y el beige, reservado para el novio. ¡Ven cómodo y elegante!</p>
+    <div class="paletas">
+      <div class="grupo-paleta">
+        <p class="paleta-titulo">Reservados para la novia</p>
+        <div class="paleta">
+          <div class="chip evitar" style="background:#FFFFFF" title="Blanco"></div>
+          <div class="chip evitar" style="background:#F3EBDD" title="Marfil"></div>
+          <div class="chip evitar" style="background:#FCE9EF" title="Rosado pastel"></div>
+          <div class="chip evitar" style="background:#E4F1FA" title="Celeste pastel"></div>
+          <div class="chip evitar" style="background:radial-gradient(circle at 32% 28%, #FFFFFF 0%, #EEF0F3 18%, #C9CED4 52%, #A9AFB7 80%, #D6DADF 100%)" title="Plateado"></div>
+        </div>
+      </div>
+      <div class="grupo-paleta">
+        <p class="paleta-titulo">Reservado para el novio</p>
+        <div class="paleta">
+          <div class="chip evitar" style="background:#D6C2A0" title="Beige"></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -453,6 +471,10 @@
     </div>
     <div class="faq-lista">
       <details>
+        <summary>¿A qué hora debo llegar?<span class="mas">+</span></summary>
+        <p>La ceremonia comienza a las 18:00, así que te recomendamos llegar entre 15 y 20 minutos antes.</p>
+      </details>
+      <details>
         <summary>¿Puedo llevar niños?<span class="mas">+</span></summary>
         <p>Queremos que disfrutes de la fiesta sin preocupaciones, por lo que nuestra celebración está pensada solo para adultos.</p>
       </details>
@@ -462,7 +484,7 @@
       </details>
       <details>
         <summary>¿Hasta qué hora es la fiesta?<span class="mas">+</span></summary>
-        <p>El horario está por confirmar. Te avisaremos apenas lo tengamos definido.</p>
+        <p>¡Hasta las 3:00 AM! Así que guarda energía para bailar toda la noche 💃🕺</p>
       </details>
       <details>
         <summary>¿Habrá barra libre?<span class="mas">+</span></summary>
@@ -543,9 +565,8 @@
       'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JavieraNicolas//Boda//ES','BEGIN:VEVENT',
       'UID:' + Date.now() + '@javierayNicolas.boda',
       'DTSTAMP:20270101T000000Z',
-      'DTSTART;VALUE=DATE:20270327',
-      'DTEND;VALUE=DATE:20270328',
-      'TRANSP:TRANSPARENT',
+      'DTSTART:20270327T210000Z',
+      'DTEND:20270328T060000Z',
       'SUMMARY:Matrimonio de Javiera y Nicolás',
       'DESCRIPTION:Ceremonia y recepción en Casa Granada\\, Paine.',
       'LOCATION:Casa Granada\\, Paine\\, Región Metropolitana\\, Chile',
