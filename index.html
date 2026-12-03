@@ -284,6 +284,110 @@
   }
   .rsvp .aviso svg{ flex:0 0 22px; width:22px; height:22px; color:var(--dorado); margin-top:2px; }
   .rsvp .marco-rsvp .aviso p{ margin:0; font-size:16px; color:var(--carbon); }
+  @media (max-width:520px){ .rsvp .marco-rsvp{ padding:34px 20px; } }
+
+  /* RSVP — flujo de confirmación */
+  .rsvp-flujo{ text-align:left; }
+  .rsvp-paso[hidden], .rsvp-reintentar[hidden]{ display:none !important; }
+  .rsvp-label{
+    display:block; margin:0 0 10px; font-family:'Cinzel', serif; font-size:11.5px; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--eucalipto-2); font-weight:600;
+  }
+  .rsvp-fila-buscar{ display:flex; gap:10px; }
+  .rsvp-input{
+    width:100%; min-height:48px; padding:11px 16px; border-radius:12px;
+    border:1.5px solid var(--linea); background:#fff; color:var(--carbon);
+    font-family:'EB Garamond', serif; font-size:18px; line-height:1.4;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .rsvp-input::placeholder{ color:#9C9583; }
+  .rsvp-input:focus{ outline:none; border-color:var(--eucalipto); box-shadow:0 0 0 3px rgba(147,161,122,0.35); }
+  .rsvp-flujo .boton{ margin-top:0; min-height:48px; }
+  .rsvp-boton-buscar{ flex:0 0 auto; padding:12px 22px; }
+  .rsvp-flujo .boton:disabled{ opacity:0.45; cursor:not-allowed; transform:none; box-shadow:none; }
+  .rsvp-flujo .boton:focus-visible, .rsvp-link:focus-visible{ outline:3px solid var(--dorado); outline-offset:3px; }
+  @media (max-width:420px){
+    .rsvp-fila-buscar{ flex-direction:column; }
+    .rsvp-boton-buscar{ width:100%; }
+  }
+  .rsvp-hp{ position:absolute !important; left:-10000px; width:1px; height:1px; overflow:hidden; }
+
+  .rsvp .marco-rsvp .rsvp-intro{ margin:0 0 18px; color:var(--carbon); font-style:italic; font-size:19px; text-align:center; }
+  .rsvp-intro:focus, #rsvpGraciasTitulo:focus{ outline:none; }
+  .rsvp-personas{ display:grid; gap:14px; margin-bottom:24px; }
+  .rsvp-persona{
+    margin:0; padding:16px 16px 18px; border:1px solid var(--linea); border-radius:14px; background:var(--lino);
+  }
+  .rsvp-persona legend{
+    float:left; width:100%; padding:0; margin:0 0 4px;
+    font-family:'Playfair Display', serif; font-style:italic; font-size:20px; color:var(--eucalipto-2);
+  }
+  .rsvp .marco-rsvp .rsvp-previo{ clear:both; margin:0 0 10px; font-size:14.5px; color:var(--carbon-suave); }
+  .rsvp-opciones{ clear:both; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rsvp-opcion{ position:relative; display:block; cursor:pointer; }
+  .rsvp-opcion input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .rsvp-opcion > span{
+    display:flex; align-items:center; justify-content:center; text-align:center; min-height:48px; padding:8px 10px;
+    border:1.5px solid var(--linea); border-radius:12px; background:var(--crema); color:var(--carbon-suave);
+    font-size:16.5px; line-height:1.25; transition:background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .rsvp-opcion:hover > span{ border-color:var(--salvia); }
+  .rsvp-opcion input:focus-visible + span{ outline:3px solid var(--dorado); outline-offset:2px; }
+  .rsvp-opcion input[value="Asiste"]:checked + span{ background:var(--eucalipto-2); border-color:var(--eucalipto-2); color:var(--crema); }
+  .rsvp-opcion input[value="No asiste"]:checked + span{ background:var(--lino-2); border-color:var(--carbon-suave); color:var(--carbon); }
+  .rsvp-opcion input:checked + span .rsvp-opcion-texto::before{ content:"✓"; margin-right:6px; font-size:14px; }
+  .rsvp-enviar{ width:100%; margin-top:4px !important; }
+  .rsvp-enviar[hidden]{ display:none !important; }
+  .rsvp-persona.bloqueada{ background:var(--crema); }
+  .rsvp .marco-rsvp .rsvp-persona.bloqueada .rsvp-previo{ margin:4px 0 0; font-size:16px; }
+  .rsvp-persona.bloqueada strong{ color:var(--eucalipto-2); font-weight:600; }
+  .rsvp-link{
+    display:block; margin:14px auto 0; min-height:44px; padding:8px 12px; background:none; border:none; cursor:pointer;
+    color:var(--eucalipto-2); font-size:16px; text-decoration:underline; text-underline-offset:3px;
+  }
+
+  .rsvp-estado{ font-size:16px; text-align:center; }
+  .rsvp-estado:not(:empty){ margin-top:18px; padding:12px 16px; border-radius:12px; }
+  .rsvp-estado.cargando{ color:var(--carbon-suave); font-style:italic; }
+  .rsvp-estado.cargando::before{
+    content:""; display:inline-block; width:14px; height:14px; margin-right:10px; vertical-align:-2px;
+    border:2px solid var(--dorado-claro); border-top-color:var(--eucalipto); border-radius:50%;
+    animation:rsvpGirar .8s linear infinite;
+  }
+  @keyframes rsvpGirar{ to{ transform:rotate(360deg); } }
+  .rsvp-estado.aviso-suave{ background:rgba(216,189,140,0.18); border:1px solid var(--dorado-claro); color:var(--carbon); }
+  .rsvp-estado.error{ background:rgba(181,84,74,0.08); border:1px solid rgba(181,84,74,0.35); color:#7D3A32; }
+  .rsvp-reintentar{ display:block; margin:12px auto 0 !important; }
+
+  .rsvp-gracias{ text-align:center; padding:6px 0; }
+  .rsvp-gracias-icono{ width:40px; height:40px; color:var(--dorado); margin:0 auto 12px; display:block; }
+  .rsvp-gracias h3{ font-family:'Playfair Display', serif; font-style:italic; font-size:26px; color:var(--eucalipto-2); }
+  .rsvp .marco-rsvp .rsvp-gracias p{ margin:12px 0 0; }
+
+  .rsvp-dialogo{
+    width:min(440px, calc(100vw - 32px)); max-height:calc(100svh - 32px); overflow:auto;
+    padding:30px 24px 24px; border:1.5px solid var(--dorado-claro); border-radius:20px;
+    background:var(--crema); color:var(--carbon); box-shadow:0 24px 60px rgba(46,43,36,0.28); text-align:left;
+  }
+  .rsvp-dialogo::backdrop{ background:rgba(46,43,36,0.45); backdrop-filter:blur(2px); }
+  .rsvp-dialogo h3{ font-family:'Playfair Display', serif; font-style:italic; font-size:24px; color:var(--eucalipto-2); text-align:center; }
+  .rsvp .marco-rsvp .rsvp-dialogo p{ margin:0; }
+  .rsvp .marco-rsvp p.rsvp-dialogo-intro{ margin:10px 0 14px; text-align:center; color:var(--carbon-suave); }
+  .rsvp-dialogo-grupo{ margin:0 0 12px; padding:12px 16px; border-radius:12px; border:1px solid var(--linea); background:var(--lino); }
+  .rsvp-dialogo-grupo.asiste{ border-color:var(--salvia); background:rgba(147,161,122,0.12); }
+  .rsvp-dialogo-grupo h4{
+    margin:0 0 6px; font-family:'Cinzel', serif; font-size:11.5px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600;
+    color:var(--carbon-suave);
+  }
+  .rsvp-dialogo-grupo.asiste h4{ color:var(--eucalipto-2); }
+  .rsvp-dialogo-grupo ul{ margin:0; padding-left:20px; font-size:17px; }
+  .rsvp .marco-rsvp p.rsvp-dialogo-aviso{
+    margin:6px 0 20px; padding:12px 14px; border-radius:12px; font-size:15.5px;
+    background:rgba(181,84,74,0.08); border:1px solid rgba(181,84,74,0.35); color:#7D3A32;
+  }
+  .rsvp-dialogo-botones{ display:grid; gap:10px; }
+  .rsvp-dialogo-botones .boton{ width:100%; margin-top:0; min-height:48px; }
+  .rsvp-dialogo .boton:focus-visible{ outline:3px solid var(--dorado); outline-offset:3px; }
 
   /* FAQ */
   .faq{ }
@@ -457,7 +561,52 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor"/></svg>
         <p><strong>Importante:</strong> por favor, confirma tu asistencia únicamente cuando estés seguro/a de poder acompañarnos.</p>
       </div>
-      <a class="boton" href="#" style="width:100%;">Confirmar asistencia</a>
+      <div class="rsvp-flujo">
+        <!-- Paso 1: búsqueda -->
+        <form id="rsvpBuscar" class="rsvp-paso" novalidate>
+          <label class="rsvp-label" for="rsvpNombre">Escribe tu nombre y apellido</label>
+          <div class="rsvp-fila-buscar">
+            <input id="rsvpNombre" name="nombre" type="text" class="rsvp-input" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Ej: Camila Pérez" required>
+            <button type="submit" class="boton rsvp-boton-buscar">Buscar</button>
+          </div>
+          <div class="rsvp-hp" aria-hidden="true">
+            <label for="rsvpWebsite">No completes este campo</label>
+            <input id="rsvpWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+        </form>
+
+        <!-- Paso 2: confirmación del grupo -->
+        <form id="rsvpConfirmar" class="rsvp-paso" hidden novalidate>
+          <p class="rsvp-intro" id="rsvpIntro" tabindex="-1">¡Te encontramos! Cuéntanos quiénes podrán acompañarnos.</p>
+          <div id="rsvpPersonas" class="rsvp-personas"></div>
+          <button type="submit" class="boton rsvp-enviar" id="rsvpEnviar" disabled>Enviar confirmación</button>
+          <button type="button" class="rsvp-link" id="rsvpVolver">Buscar otro nombre</button>
+        </form>
+
+        <!-- Paso 3: gracias -->
+        <div id="rsvpGracias" class="rsvp-paso rsvp-gracias" hidden>
+          <svg class="rsvp-gracias-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+          <h3 id="rsvpGraciasTitulo" tabindex="-1"></h3>
+          <p id="rsvpGraciasTexto"></p>
+          <button type="button" class="rsvp-link" id="rsvpOtra">Confirmar a otra persona</button>
+        </div>
+
+        <!-- Mensajes de estado -->
+        <div class="rsvp-estado" id="rsvpEstado" role="status" aria-live="polite"></div>
+        <button type="button" class="boton linea rsvp-reintentar" id="rsvpReintentar" hidden>Reintentar</button>
+
+        <!-- Revisión antes de enviar -->
+        <dialog id="rsvpDialogo" class="rsvp-dialogo" aria-labelledby="rsvpDialogoTitulo" aria-describedby="rsvpDialogoAviso">
+          <h3 id="rsvpDialogoTitulo">¿Confirmamos tu respuesta?</h3>
+          <p class="rsvp-dialogo-intro">Revisa bien antes de enviar:</p>
+          <div id="rsvpDialogoResumen" class="rsvp-dialogo-resumen"></div>
+          <p class="rsvp-dialogo-aviso" id="rsvpDialogoAviso"><strong>Importante:</strong> una vez enviada, esta confirmación no se puede revertir. Asegúrate de que sea tu decisión definitiva.</p>
+          <div class="rsvp-dialogo-botones">
+            <button type="button" class="boton" id="rsvpDialogoSi">Sí, confirmar</button>
+            <button type="button" class="boton linea" id="rsvpDialogoNo">Volver y revisar</button>
+          </div>
+        </dialog>
+      </div>
     </div>
   </div>
 </section>
@@ -507,6 +656,9 @@
 </footer>
 
 <script>
+  // URL del Web App de Google Apps Script (ver README-RSVP.md)
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz_RGwT6YzwW5jOe-xQ3sqtU3DgVq7AFh602onQclXshLkq-I1MPb8pp30BgAhHJ6I9sA/exec';
+
   // monogram + floating CTA on scroll
   const monogram = document.getElementById('monogram');
   monogram.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -526,7 +678,7 @@
     entries.forEach(e=>{
       if(e.isIntersecting){ ctaFlotante.classList.remove('show'); }
     });
-  }, { threshold: 0.4 });
+  }, { threshold: 0.1 });
   rsvpObs.observe(rsvpSection);
 
   // aparición de secciones al hacer scroll
@@ -582,6 +734,314 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
+
+  // ============ RSVP: confirmación de asistencia ============
+  (function(){
+    const TIEMPO_MAX_MS = 20000;
+    const MSJ_RED = 'No pudimos conectarnos. Revisa tu conexión a internet e inténtalo de nuevo.';
+    const MSJ_NO_ENCONTRADO = 'No te encontramos. Prueba con tu nombre y apellido como aparece en la invitación, o escríbenos.';
+
+    const formBuscar = document.getElementById('rsvpBuscar');
+    const inputNombre = document.getElementById('rsvpNombre');
+    const inputHp = document.getElementById('rsvpWebsite');
+    const btnBuscar = formBuscar.querySelector('button[type="submit"]');
+    const formConfirmar = document.getElementById('rsvpConfirmar');
+    const intro = document.getElementById('rsvpIntro');
+    const contPersonas = document.getElementById('rsvpPersonas');
+    const btnEnviar = document.getElementById('rsvpEnviar');
+    const btnVolver = document.getElementById('rsvpVolver');
+    const gracias = document.getElementById('rsvpGracias');
+    const graciasTitulo = document.getElementById('rsvpGraciasTitulo');
+    const graciasTexto = document.getElementById('rsvpGraciasTexto');
+    const btnOtra = document.getElementById('rsvpOtra');
+    const estado = document.getElementById('rsvpEstado');
+    const btnReintentar = document.getElementById('rsvpReintentar');
+    const dialogo = document.getElementById('rsvpDialogo');
+    const dialogoResumen = document.getElementById('rsvpDialogoResumen');
+    const btnDialogoSi = document.getElementById('rsvpDialogoSi');
+    const btnDialogoNo = document.getElementById('rsvpDialogoNo');
+
+    let personas = [];
+    let ocupado = false;
+    let reintentar = null;
+    let etiquetaEnviar = 'Enviar confirmación';
+
+    function configurado(){
+      return /^https:\/\/script\.google(usercontent)?\.com\//.test(APPS_SCRIPT_URL);
+    }
+
+    function mostrarEstado(texto, tipo, accionReintento){
+      estado.className = 'rsvp-estado' + (tipo ? ' ' + tipo : '');
+      estado.textContent = texto || '';
+      reintentar = accionReintento || null;
+      btnReintentar.hidden = !reintentar;
+    }
+
+    function setOcupado(valor){
+      ocupado = valor;
+      btnBuscar.disabled = valor;
+      inputNombre.readOnly = valor;
+      formConfirmar.setAttribute('aria-busy', valor ? 'true' : 'false');
+      actualizarEnviar();
+    }
+
+    function mostrarPaso(paso){
+      formBuscar.hidden = paso !== 'buscar';
+      formConfirmar.hidden = paso !== 'confirmar';
+      gracias.hidden = paso !== 'gracias';
+    }
+
+    async function pedir(url, opciones){
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), TIEMPO_MAX_MS);
+      try {
+        const resp = await fetch(url, Object.assign({ signal: ctrl.signal, redirect: 'follow' }, opciones));
+        if(!resp.ok) throw new Error('HTTP ' + resp.status);
+        const datos = await resp.json();
+        if(!datos || typeof datos.ok !== 'boolean') throw new Error('Respuesta inválida');
+        return datos;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function nombreValido(texto){
+      const limpio = texto.trim().replace(/\s+/g, ' ');
+      return limpio.split(' ').length >= 2 || limpio.length >= 5;
+    }
+
+    // ---- Paso 1: buscar ----
+    async function buscar(){
+      if(ocupado) return;
+      const q = inputNombre.value.trim().replace(/\s+/g, ' ');
+      if(!nombreValido(q)){
+        mostrarEstado('Escribe tu nombre y apellido, por favor.', 'aviso-suave');
+        inputNombre.focus();
+        return;
+      }
+      if(inputHp.value){ mostrarEstado(MSJ_NO_ENCONTRADO, 'aviso-suave'); return; }
+      if(!configurado()){
+        mostrarEstado('La confirmación en línea aún no está disponible. Inténtalo más tarde o escríbenos.', 'error');
+        return;
+      }
+
+      setOcupado(true);
+      mostrarEstado('Buscando tu invitación…', 'cargando');
+      try {
+        const url = APPS_SCRIPT_URL + '?action=buscar&q=' + encodeURIComponent(q);
+        const datos = await pedir(url, { method: 'GET' });
+        if(!datos.ok){
+          mostrarEstado(datos.error || MSJ_NO_ENCONTRADO, 'aviso-suave');
+          return;
+        }
+        if(!Array.isArray(datos.resultados) || datos.resultados.length === 0){
+          mostrarEstado(MSJ_NO_ENCONTRADO, 'aviso-suave');
+          return;
+        }
+        personas = datos.resultados;
+        pintarPersonas();
+        mostrarEstado('');
+        mostrarPaso('confirmar');
+        intro.focus();
+      } catch(err){
+        mostrarEstado(MSJ_RED, 'error', buscar);
+      } finally {
+        setOcupado(false);
+      }
+    }
+
+    // ---- Paso 2: elegir y confirmar ----
+    function crearOpcion(persona, valor, texto){
+      const label = document.createElement('label');
+      label.className = 'rsvp-opcion';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'rsvp-' + persona.id;
+      input.value = valor;
+      input.checked = persona.estado === valor;
+      input.addEventListener('change', actualizarEnviar);
+      const span = document.createElement('span');
+      const txt = document.createElement('span');
+      txt.className = 'rsvp-opcion-texto';
+      txt.textContent = texto;
+      span.appendChild(txt);
+      label.append(input, span);
+      return label;
+    }
+
+    // Las confirmaciones son definitivas: quien ya respondió aparece bloqueado.
+    function confirmado(p){ return p.estado === 'Asiste' || p.estado === 'No asiste'; }
+    function pendientes(){ return personas.filter(p => !confirmado(p)); }
+
+    function pintarPersonas(){
+      contPersonas.replaceChildren();
+      const porConfirmar = pendientes().length;
+      if(porConfirmar === 0){
+        intro.textContent = personas.length > 1
+          ? 'Ya recibimos la confirmación de todos. ¡Gracias! Si necesitas un cambio, escríbenos.'
+          : 'Ya recibimos tu confirmación. ¡Gracias! Si necesitas un cambio, escríbenos.';
+      } else {
+        intro.textContent = porConfirmar > 1
+          ? '¡Te encontramos! Cuéntanos quiénes podrán acompañarnos.'
+          : '¡Te encontramos! Cuéntanos si podrás acompañarnos.';
+      }
+      personas.forEach(p => {
+        const fs = document.createElement('fieldset');
+        fs.className = 'rsvp-persona' + (confirmado(p) ? ' bloqueada' : '');
+        const legend = document.createElement('legend');
+        legend.textContent = (p.nombre + ' ' + p.apellido).trim();
+        fs.appendChild(legend);
+        if(confirmado(p)){
+          const previo = document.createElement('p');
+          previo.className = 'rsvp-previo';
+          const estadoTxt = document.createElement('strong');
+          estadoTxt.textContent = p.estado === 'Asiste' ? '✓ Asistirá' : 'No asistirá';
+          previo.append('Confirmación registrada: ', estadoTxt);
+          fs.appendChild(previo);
+        } else {
+          const opciones = document.createElement('div');
+          opciones.className = 'rsvp-opciones';
+          opciones.append(crearOpcion(p, 'Asiste', 'Asistiré'), crearOpcion(p, 'No asiste', 'No podré asistir'));
+          fs.appendChild(opciones);
+        }
+        contPersonas.appendChild(fs);
+      });
+      etiquetaEnviar = 'Enviar confirmación';
+      btnEnviar.textContent = etiquetaEnviar;
+      btnEnviar.hidden = porConfirmar === 0;
+      actualizarEnviar();
+    }
+
+    function respuestasElegidas(){
+      return pendientes().map(p => {
+        const elegido = formConfirmar.querySelector('input[name="rsvp-' + CSS.escape(String(p.id)) + '"]:checked');
+        return elegido ? { id: p.id, estado: elegido.value } : null;
+      });
+    }
+
+    function actualizarEnviar(){
+      const elegidas = respuestasElegidas();
+      const completas = elegidas.length > 0 && elegidas.every(Boolean);
+      btnEnviar.disabled = ocupado || !completas;
+    }
+
+    // ---- Revisión antes de enviar ----
+    function nombreDe(id){
+      const p = personas.find(x => String(x.id) === String(id));
+      return p ? (p.nombre + ' ' + p.apellido).trim() : '';
+    }
+
+    function grupoResumen(titulo, nombres, clase){
+      const div = document.createElement('div');
+      div.className = 'rsvp-dialogo-grupo ' + clase;
+      const h = document.createElement('h4');
+      h.textContent = titulo;
+      const ul = document.createElement('ul');
+      nombres.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+      div.append(h, ul);
+      return div;
+    }
+
+    function revisar(){
+      if(ocupado) return;
+      const elegidas = respuestasElegidas();
+      if(!elegidas.every(Boolean)){
+        mostrarEstado('Elige una opción para cada persona, por favor.', 'aviso-suave');
+        return;
+      }
+      const asisten = elegidas.filter(r => r.estado === 'Asiste').map(r => nombreDe(r.id));
+      const noAsisten = elegidas.filter(r => r.estado === 'No asiste').map(r => nombreDe(r.id));
+
+      // Navegadores sin <dialog>: confirmación nativa con el mismo contenido.
+      if(typeof dialogo.showModal !== 'function'){
+        const lineas = ['¿Confirmamos tu respuesta?', ''];
+        if(asisten.length) lineas.push('Asistirán: ' + asisten.join(', '));
+        if(noAsisten.length) lineas.push('No asistirán: ' + noAsisten.join(', '));
+        lineas.push('', 'Una vez enviada, esta confirmación no se puede revertir.');
+        if(window.confirm(lineas.join('\n'))) enviar();
+        return;
+      }
+
+      dialogoResumen.replaceChildren();
+      if(asisten.length) dialogoResumen.appendChild(grupoResumen(asisten.length > 1 ? 'Asistirán' : 'Asistirá', asisten, 'asiste'));
+      if(noAsisten.length) dialogoResumen.appendChild(grupoResumen(noAsisten.length > 1 ? 'No asistirán' : 'No asistirá', noAsisten, 'no-asiste'));
+      dialogo.showModal();
+      btnDialogoNo.focus();
+    }
+
+    btnDialogoSi.addEventListener('click', () => { dialogo.close(); enviar(); });
+    btnDialogoNo.addEventListener('click', () => { dialogo.close(); btnEnviar.focus(); });
+    dialogo.addEventListener('click', e => { if(e.target === dialogo){ dialogo.close(); btnEnviar.focus(); } });
+
+    async function enviar(){
+      if(ocupado) return;
+      const elegidas = respuestasElegidas();
+      if(!elegidas.every(Boolean)){
+        mostrarEstado('Elige una opción para cada persona, por favor.', 'aviso-suave');
+        return;
+      }
+      if(inputHp.value){ terminar(elegidas); return; }
+
+      const cuerpo = {
+        respuestas: elegidas.map(r => ({ id: r.id, estado: r.estado })),
+        website: inputHp.value
+      };
+
+      setOcupado(true);
+      btnEnviar.textContent = 'Enviando…';
+      mostrarEstado('Guardando tu confirmación…', 'cargando');
+      try {
+        const datos = await pedir(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(cuerpo)
+        });
+        if(!datos.ok){
+          mostrarEstado(datos.error || 'No pudimos guardar tu confirmación. Inténtalo de nuevo.', 'error', datos.bloqueado ? null : enviar);
+          return;
+        }
+        terminar(elegidas);
+      } catch(err){
+        mostrarEstado(MSJ_RED, 'error', enviar);
+      } finally {
+        setOcupado(false);
+        btnEnviar.textContent = etiquetaEnviar;
+      }
+    }
+
+    // ---- Paso 3: gracias ----
+    function terminar(elegidas){
+      const asisten = elegidas.filter(r => r.estado === 'Asiste').length;
+      if(asisten === elegidas.length){
+        graciasTitulo.textContent = '¡Gracias por confirmar, te esperamos!';
+        graciasTexto.textContent = 'Nos hace muy felices que nos acompañes. ¡Nos vemos el 27 de marzo!';
+      } else if(asisten === 0){
+        graciasTitulo.textContent = '¡Te vamos a extrañar!';
+        graciasTexto.textContent = 'Gracias por avisarnos. Te llevaremos en el corazón ese día.';
+      } else {
+        graciasTitulo.textContent = '¡Gracias por confirmar!';
+        graciasTexto.textContent = 'Nos vemos el 27 de marzo, y a quienes no puedan venir los vamos a extrañar.';
+      }
+      mostrarEstado('');
+      mostrarPaso('gracias');
+      graciasTitulo.focus();
+    }
+
+    function reiniciar(){
+      personas = [];
+      contPersonas.replaceChildren();
+      mostrarEstado('');
+      mostrarPaso('buscar');
+      inputNombre.focus();
+      inputNombre.select();
+    }
+
+    formBuscar.addEventListener('submit', e => { e.preventDefault(); buscar(); });
+    formConfirmar.addEventListener('submit', e => { e.preventDefault(); revisar(); });
+    btnVolver.addEventListener('click', reiniciar);
+    btnOtra.addEventListener('click', () => { inputNombre.value = ''; reiniciar(); });
+    btnReintentar.addEventListener('click', () => { if(reintentar) reintentar(); });
+  })();
 </script>
 </body>
 </html>
