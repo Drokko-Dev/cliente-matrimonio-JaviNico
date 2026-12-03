@@ -11,6 +11,9 @@
  * POST body (text/plain con JSON):
  *      { respuestas:[{ id, estado, comentario }] }   o directamente   [{ id, estado, comentario }]
  *      -> { ok:true, actualizados:<n> }
+ *      Las confirmaciones son definitivas: si alguna persona ya no está "Pendiente",
+ *      responde { ok:false, bloqueado:true, error } y no escribe nada.
+ *      Para permitir un cambio, los novios vuelven a poner "Pendiente" en la planilla.
  *
  * Ver README-RSVP.md para la instalación.
  */
@@ -180,7 +183,7 @@ function guardar_(respuestas) {
   var porId = {};
   datos.filas.forEach(function (fila) { porId[fila.id] = fila; });
 
-  // Todos los IDs deben existir y pertenecer al mismo grupo.
+  // Todos los IDs deben existir, pertenecer al mismo grupo y seguir pendientes.
   var grupo = null;
   for (var i = 0; i < respuestas.length; i++) {
     var fila = porId[respuestas[i].id];
@@ -191,6 +194,10 @@ function guardar_(respuestas) {
     if (grupo === null) grupo = clave;
     if (clave !== grupo) {
       return { ok: false, error: 'Solicitud no válida.' };
+    }
+    // Las confirmaciones son definitivas: solo los novios pueden cambiarlas en la planilla.
+    if (fila.estado !== ESTADO_POR_DEFECTO) {
+      return { ok: false, bloqueado: true, error: 'Esta confirmación ya fue registrada y no se puede modificar. Si necesitas un cambio, escríbenos.' };
     }
   }
 

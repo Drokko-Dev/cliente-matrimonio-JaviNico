@@ -293,7 +293,6 @@
     display:block; margin:0 0 10px; font-family:'Cinzel', serif; font-size:11.5px; letter-spacing:0.16em;
     text-transform:uppercase; color:var(--eucalipto-2); font-weight:600;
   }
-  .rsvp-opcional{ text-transform:none; letter-spacing:0; font-family:'EB Garamond', serif; font-size:15px; font-weight:400; color:var(--carbon-suave); }
   .rsvp-fila-buscar{ display:flex; gap:10px; }
   .rsvp-input{
     width:100%; min-height:48px; padding:11px 16px; border-radius:12px;
@@ -303,7 +302,6 @@
   }
   .rsvp-input::placeholder{ color:#9C9583; }
   .rsvp-input:focus{ outline:none; border-color:var(--eucalipto); box-shadow:0 0 0 3px rgba(147,161,122,0.35); }
-  .rsvp-textarea{ resize:vertical; min-height:96px; }
   .rsvp-flujo .boton{ margin-top:0; min-height:48px; }
   .rsvp-boton-buscar{ flex:0 0 auto; padding:12px 22px; }
   .rsvp-flujo .boton:disabled{ opacity:0.45; cursor:not-allowed; transform:none; box-shadow:none; }
@@ -338,7 +336,11 @@
   .rsvp-opcion input[value="Asiste"]:checked + span{ background:var(--eucalipto-2); border-color:var(--eucalipto-2); color:var(--crema); }
   .rsvp-opcion input[value="No asiste"]:checked + span{ background:var(--lino-2); border-color:var(--carbon-suave); color:var(--carbon); }
   .rsvp-opcion input:checked + span .rsvp-opcion-texto::before{ content:"✓"; margin-right:6px; font-size:14px; }
-  .rsvp-enviar{ width:100%; margin-top:22px !important; }
+  .rsvp-enviar{ width:100%; margin-top:4px !important; }
+  .rsvp-enviar[hidden]{ display:none !important; }
+  .rsvp-persona.bloqueada{ background:var(--crema); }
+  .rsvp .marco-rsvp .rsvp-persona.bloqueada .rsvp-previo{ margin:4px 0 0; font-size:16px; }
+  .rsvp-persona.bloqueada strong{ color:var(--eucalipto-2); font-weight:600; }
   .rsvp-link{
     display:block; margin:14px auto 0; min-height:44px; padding:8px 12px; background:none; border:none; cursor:pointer;
     color:var(--eucalipto-2); font-size:16px; text-decoration:underline; text-underline-offset:3px;
@@ -361,6 +363,31 @@
   .rsvp-gracias-icono{ width:40px; height:40px; color:var(--dorado); margin:0 auto 12px; display:block; }
   .rsvp-gracias h3{ font-family:'Playfair Display', serif; font-style:italic; font-size:26px; color:var(--eucalipto-2); }
   .rsvp .marco-rsvp .rsvp-gracias p{ margin:12px 0 0; }
+
+  .rsvp-dialogo{
+    width:min(440px, calc(100vw - 32px)); max-height:calc(100svh - 32px); overflow:auto;
+    padding:30px 24px 24px; border:1.5px solid var(--dorado-claro); border-radius:20px;
+    background:var(--crema); color:var(--carbon); box-shadow:0 24px 60px rgba(46,43,36,0.28); text-align:left;
+  }
+  .rsvp-dialogo::backdrop{ background:rgba(46,43,36,0.45); backdrop-filter:blur(2px); }
+  .rsvp-dialogo h3{ font-family:'Playfair Display', serif; font-style:italic; font-size:24px; color:var(--eucalipto-2); text-align:center; }
+  .rsvp .marco-rsvp .rsvp-dialogo p{ margin:0; }
+  .rsvp .marco-rsvp p.rsvp-dialogo-intro{ margin:10px 0 14px; text-align:center; color:var(--carbon-suave); }
+  .rsvp-dialogo-grupo{ margin:0 0 12px; padding:12px 16px; border-radius:12px; border:1px solid var(--linea); background:var(--lino); }
+  .rsvp-dialogo-grupo.asiste{ border-color:var(--salvia); background:rgba(147,161,122,0.12); }
+  .rsvp-dialogo-grupo h4{
+    margin:0 0 6px; font-family:'Cinzel', serif; font-size:11.5px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600;
+    color:var(--carbon-suave);
+  }
+  .rsvp-dialogo-grupo.asiste h4{ color:var(--eucalipto-2); }
+  .rsvp-dialogo-grupo ul{ margin:0; padding-left:20px; font-size:17px; }
+  .rsvp .marco-rsvp p.rsvp-dialogo-aviso{
+    margin:6px 0 20px; padding:12px 14px; border-radius:12px; font-size:15.5px;
+    background:rgba(181,84,74,0.08); border:1px solid rgba(181,84,74,0.35); color:#7D3A32;
+  }
+  .rsvp-dialogo-botones{ display:grid; gap:10px; }
+  .rsvp-dialogo-botones .boton{ width:100%; margin-top:0; min-height:48px; }
+  .rsvp-dialogo .boton:focus-visible{ outline:3px solid var(--dorado); outline-offset:3px; }
 
   /* FAQ */
   .faq{ }
@@ -552,8 +579,6 @@
         <form id="rsvpConfirmar" class="rsvp-paso" hidden novalidate>
           <p class="rsvp-intro" id="rsvpIntro" tabindex="-1">¡Te encontramos! Cuéntanos quiénes podrán acompañarnos.</p>
           <div id="rsvpPersonas" class="rsvp-personas"></div>
-          <label class="rsvp-label" for="rsvpComentario">Comentarios <span class="rsvp-opcional">(opcional)</span></label>
-          <textarea id="rsvpComentario" class="rsvp-input rsvp-textarea" rows="3" maxlength="500" placeholder="Alergias, restricciones alimentarias, un mensaje para los novios…"></textarea>
           <button type="submit" class="boton rsvp-enviar" id="rsvpEnviar" disabled>Enviar confirmación</button>
           <button type="button" class="rsvp-link" id="rsvpVolver">Buscar otro nombre</button>
         </form>
@@ -569,6 +594,18 @@
         <!-- Mensajes de estado -->
         <div class="rsvp-estado" id="rsvpEstado" role="status" aria-live="polite"></div>
         <button type="button" class="boton linea rsvp-reintentar" id="rsvpReintentar" hidden>Reintentar</button>
+
+        <!-- Revisión antes de enviar -->
+        <dialog id="rsvpDialogo" class="rsvp-dialogo" aria-labelledby="rsvpDialogoTitulo" aria-describedby="rsvpDialogoAviso">
+          <h3 id="rsvpDialogoTitulo">¿Confirmamos tu respuesta?</h3>
+          <p class="rsvp-dialogo-intro">Revisa bien antes de enviar:</p>
+          <div id="rsvpDialogoResumen" class="rsvp-dialogo-resumen"></div>
+          <p class="rsvp-dialogo-aviso" id="rsvpDialogoAviso"><strong>Importante:</strong> una vez enviada, esta confirmación no se puede revertir. Asegúrate de que sea tu decisión definitiva.</p>
+          <div class="rsvp-dialogo-botones">
+            <button type="button" class="boton" id="rsvpDialogoSi">Sí, confirmar</button>
+            <button type="button" class="boton linea" id="rsvpDialogoNo">Volver y revisar</button>
+          </div>
+        </dialog>
       </div>
     </div>
   </div>
@@ -711,7 +748,6 @@
     const formConfirmar = document.getElementById('rsvpConfirmar');
     const intro = document.getElementById('rsvpIntro');
     const contPersonas = document.getElementById('rsvpPersonas');
-    const comentario = document.getElementById('rsvpComentario');
     const btnEnviar = document.getElementById('rsvpEnviar');
     const btnVolver = document.getElementById('rsvpVolver');
     const gracias = document.getElementById('rsvpGracias');
@@ -720,6 +756,10 @@
     const btnOtra = document.getElementById('rsvpOtra');
     const estado = document.getElementById('rsvpEstado');
     const btnReintentar = document.getElementById('rsvpReintentar');
+    const dialogo = document.getElementById('rsvpDialogo');
+    const dialogoResumen = document.getElementById('rsvpDialogoResumen');
+    const btnDialogoSi = document.getElementById('rsvpDialogoSi');
+    const btnDialogoNo = document.getElementById('rsvpDialogoNo');
 
     let personas = [];
     let ocupado = false;
@@ -829,46 +869,109 @@
       return label;
     }
 
+    // Las confirmaciones son definitivas: quien ya respondió aparece bloqueado.
+    function confirmado(p){ return p.estado === 'Asiste' || p.estado === 'No asiste'; }
+    function pendientes(){ return personas.filter(p => !confirmado(p)); }
+
     function pintarPersonas(){
       contPersonas.replaceChildren();
-      const yaRespondio = personas.some(p => p.estado === 'Asiste' || p.estado === 'No asiste');
-      intro.textContent = personas.length > 1
-        ? '¡Te encontramos! Cuéntanos quiénes podrán acompañarnos.'
-        : '¡Te encontramos! Cuéntanos si podrás acompañarnos.';
+      const porConfirmar = pendientes().length;
+      if(porConfirmar === 0){
+        intro.textContent = personas.length > 1
+          ? 'Ya recibimos la confirmación de todos. ¡Gracias! Si necesitas un cambio, escríbenos.'
+          : 'Ya recibimos tu confirmación. ¡Gracias! Si necesitas un cambio, escríbenos.';
+      } else {
+        intro.textContent = porConfirmar > 1
+          ? '¡Te encontramos! Cuéntanos quiénes podrán acompañarnos.'
+          : '¡Te encontramos! Cuéntanos si podrás acompañarnos.';
+      }
       personas.forEach(p => {
         const fs = document.createElement('fieldset');
-        fs.className = 'rsvp-persona';
+        fs.className = 'rsvp-persona' + (confirmado(p) ? ' bloqueada' : '');
         const legend = document.createElement('legend');
         legend.textContent = (p.nombre + ' ' + p.apellido).trim();
         fs.appendChild(legend);
-        if(p.estado === 'Asiste' || p.estado === 'No asiste'){
+        if(confirmado(p)){
           const previo = document.createElement('p');
           previo.className = 'rsvp-previo';
-          previo.textContent = 'Ya habías respondido. Puedes cambiar tu respuesta si lo necesitas.';
+          const estadoTxt = document.createElement('strong');
+          estadoTxt.textContent = p.estado === 'Asiste' ? '✓ Asistirá' : 'No asistirá';
+          previo.append('Confirmación registrada: ', estadoTxt);
           fs.appendChild(previo);
+        } else {
+          const opciones = document.createElement('div');
+          opciones.className = 'rsvp-opciones';
+          opciones.append(crearOpcion(p, 'Asiste', 'Asistiré'), crearOpcion(p, 'No asiste', 'No podré asistir'));
+          fs.appendChild(opciones);
         }
-        const opciones = document.createElement('div');
-        opciones.className = 'rsvp-opciones';
-        opciones.append(crearOpcion(p, 'Asiste', 'Asistiré'), crearOpcion(p, 'No asiste', 'No podré asistir'));
-        fs.appendChild(opciones);
         contPersonas.appendChild(fs);
       });
-      etiquetaEnviar = yaRespondio ? 'Actualizar confirmación' : 'Enviar confirmación';
+      etiquetaEnviar = 'Enviar confirmación';
       btnEnviar.textContent = etiquetaEnviar;
+      btnEnviar.hidden = porConfirmar === 0;
       actualizarEnviar();
     }
 
     function respuestasElegidas(){
-      return personas.map(p => {
+      return pendientes().map(p => {
         const elegido = formConfirmar.querySelector('input[name="rsvp-' + CSS.escape(String(p.id)) + '"]:checked');
         return elegido ? { id: p.id, estado: elegido.value } : null;
       });
     }
 
     function actualizarEnviar(){
-      const completas = personas.length > 0 && respuestasElegidas().every(Boolean);
+      const elegidas = respuestasElegidas();
+      const completas = elegidas.length > 0 && elegidas.every(Boolean);
       btnEnviar.disabled = ocupado || !completas;
     }
+
+    // ---- Revisión antes de enviar ----
+    function nombreDe(id){
+      const p = personas.find(x => String(x.id) === String(id));
+      return p ? (p.nombre + ' ' + p.apellido).trim() : '';
+    }
+
+    function grupoResumen(titulo, nombres, clase){
+      const div = document.createElement('div');
+      div.className = 'rsvp-dialogo-grupo ' + clase;
+      const h = document.createElement('h4');
+      h.textContent = titulo;
+      const ul = document.createElement('ul');
+      nombres.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+      div.append(h, ul);
+      return div;
+    }
+
+    function revisar(){
+      if(ocupado) return;
+      const elegidas = respuestasElegidas();
+      if(!elegidas.every(Boolean)){
+        mostrarEstado('Elige una opción para cada persona, por favor.', 'aviso-suave');
+        return;
+      }
+      const asisten = elegidas.filter(r => r.estado === 'Asiste').map(r => nombreDe(r.id));
+      const noAsisten = elegidas.filter(r => r.estado === 'No asiste').map(r => nombreDe(r.id));
+
+      // Navegadores sin <dialog>: confirmación nativa con el mismo contenido.
+      if(typeof dialogo.showModal !== 'function'){
+        const lineas = ['¿Confirmamos tu respuesta?', ''];
+        if(asisten.length) lineas.push('Asistirán: ' + asisten.join(', '));
+        if(noAsisten.length) lineas.push('No asistirán: ' + noAsisten.join(', '));
+        lineas.push('', 'Una vez enviada, esta confirmación no se puede revertir.');
+        if(window.confirm(lineas.join('\n'))) enviar();
+        return;
+      }
+
+      dialogoResumen.replaceChildren();
+      if(asisten.length) dialogoResumen.appendChild(grupoResumen(asisten.length > 1 ? 'Asistirán' : 'Asistirá', asisten, 'asiste'));
+      if(noAsisten.length) dialogoResumen.appendChild(grupoResumen(noAsisten.length > 1 ? 'No asistirán' : 'No asistirá', noAsisten, 'no-asiste'));
+      dialogo.showModal();
+      btnDialogoNo.focus();
+    }
+
+    btnDialogoSi.addEventListener('click', () => { dialogo.close(); enviar(); });
+    btnDialogoNo.addEventListener('click', () => { dialogo.close(); btnEnviar.focus(); });
+    dialogo.addEventListener('click', e => { if(e.target === dialogo){ dialogo.close(); btnEnviar.focus(); } });
 
     async function enviar(){
       if(ocupado) return;
@@ -879,9 +982,8 @@
       }
       if(inputHp.value){ terminar(elegidas); return; }
 
-      const texto = comentario.value.trim();
       const cuerpo = {
-        respuestas: elegidas.map(r => ({ id: r.id, estado: r.estado, comentario: texto })),
+        respuestas: elegidas.map(r => ({ id: r.id, estado: r.estado })),
         website: inputHp.value
       };
 
@@ -895,7 +997,7 @@
           body: JSON.stringify(cuerpo)
         });
         if(!datos.ok){
-          mostrarEstado(datos.error || 'No pudimos guardar tu confirmación. Inténtalo de nuevo.', 'error', enviar);
+          mostrarEstado(datos.error || 'No pudimos guardar tu confirmación. Inténtalo de nuevo.', 'error', datos.bloqueado ? null : enviar);
           return;
         }
         terminar(elegidas);
@@ -928,7 +1030,6 @@
     function reiniciar(){
       personas = [];
       contPersonas.replaceChildren();
-      comentario.value = '';
       mostrarEstado('');
       mostrarPaso('buscar');
       inputNombre.focus();
@@ -936,7 +1037,7 @@
     }
 
     formBuscar.addEventListener('submit', e => { e.preventDefault(); buscar(); });
-    formConfirmar.addEventListener('submit', e => { e.preventDefault(); enviar(); });
+    formConfirmar.addEventListener('submit', e => { e.preventDefault(); revisar(); });
     btnVolver.addEventListener('click', reiniciar);
     btnOtra.addEventListener('click', () => { inputNombre.value = ''; reiniciar(); });
     btnReintentar.addEventListener('click', () => { if(reintentar) reintentar(); });

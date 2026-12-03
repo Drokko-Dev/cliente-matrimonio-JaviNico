@@ -26,7 +26,7 @@ index.html  ──GET ?action=buscar&q=…──▶  Apps Script (Code.gs)  ─�
    - **Nombre** y **Apellido**: tal como aparecerán en la invitación. La búsqueda no distingue mayúsculas ni tildes.
    - **Grupo**: las personas que confirman juntas (pareja, familia) llevan el mismo código, por ejemplo `GRUPO01`. Si alguien va solo, ponle un grupo propio o déjalo vacío.
    - **Confirmación**: `Pendiente`. El script escribe `Asiste` o `No asiste`.
-   - **Fecha respuesta** y **Comentario**: vacíos; los completa el script.
+   - **Fecha respuesta** y **Comentario**: vacíos. El script completa la fecha; la columna Comentario queda vacía porque la página ya no pide comentarios.
 
 > Si dos invitados de grupos distintos se llaman igual (mismo nombre y apellido), la página les pedirá más precisión y no podrán confirmar. Agrega el segundo apellido a uno de ellos para diferenciarlos.
 
@@ -70,8 +70,19 @@ Mientras la constante tenga el texto de ejemplo, la página muestra *"La confirm
 1. Abre en el navegador la URL del script con una búsqueda:
    `https://script.google.com/macros/s/AKfycb…/exec?action=buscar&q=Camila%20Perez`
    Debe responder algo como `{"ok":true,"resultados":[{"id":"001",…},{"id":"002",…}]}`.
-2. Abre la página, ve a **¿Nos acompañas?**, busca a un invitado de prueba, confirma y revisa que la fila se actualice en la planilla con la fecha y el comentario.
-3. Vuelve a buscar a la misma persona: su respuesta debe aparecer marcada y se puede cambiar.
+2. Abre la página, ve a **¿Nos acompañas?**, busca a un invitado de prueba, confirma y revisa que la fila se actualice en la planilla con el estado y la fecha.
+3. Vuelve a buscar a la misma persona: debe aparecer como *Confirmación registrada* y ya no se puede cambiar desde la página.
+4. Si fue una prueba, devuelve esa fila a `Pendiente` y borra la fecha.
+
+## Las confirmaciones son definitivas
+
+Antes de enviar, la página muestra un resumen de quién asiste y quién no, con el aviso de que la respuesta no se puede revertir. Una vez guardada:
+
+- Al buscar de nuevo, esa persona aparece como *Confirmación registrada* y no tiene opciones para elegir.
+- Si alguien del grupo sigue `Pendiente`, solo esa persona puede confirmar.
+- El script rechaza cualquier envío para alguien que ya no esté `Pendiente`, aunque se intente fuera de la página.
+
+**Para permitir un cambio** (por ejemplo, si un invitado les escribe), los novios cambian a mano la celda **Confirmación** de esa persona a `Pendiente` en la planilla. Desde ese momento puede volver a confirmar en la página.
 
 ## Si modificas el script (volver a implementar)
 
@@ -90,7 +101,6 @@ Si solo cambias datos de la planilla (agregar invitados, corregir nombres), no h
 
 - La página nunca descarga la lista de invitados. Cada búsqueda exige nombre y apellido (o al menos 5 caracteres) y devuelve, como máximo, a las personas de **un solo grupo**: solo nombre, apellido y estado de confirmación.
 - Si no hay coincidencia, la respuesta es la misma para cualquier nombre, sin pistas sobre quién está en la lista.
-- Al guardar, el script valida que los IDs existan, que pertenezcan al mismo grupo y que el estado sea `Asiste` o `No asiste`. Usa `LockService` para que dos confirmaciones simultáneas no se pisen.
-- Los comentarios se recortan a 500 caracteres y no se pueden interpretar como fórmulas en la planilla.
+- Al guardar, el script valida que los IDs existan, que pertenezcan al mismo grupo, que sigan `Pendiente` y que el estado sea `Asiste` o `No asiste`. Usa `LockService` para que dos confirmaciones simultáneas no se pisen.
 - Hay un campo oculto anti-spam (honeypot): si un bot lo completa, la página finge éxito y no se guarda nada.
 - Límite a tener en cuenta: como la URL es pública, alguien que conozca un ID podría enviar una respuesta para ese grupo. Para un matrimonio es un riesgo bajo; revisa la planilla antes de cerrar la lista definitiva.
