@@ -310,6 +310,12 @@
   }
   .rsvp .marco-rsvp .rsvp-previo{ clear:both; margin:0 0 10px; font-size:14.5px; color:var(--carbon-suave); }
   .rsvp-opciones{ clear:both; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rsvp-restriccion{ margin-top:16px; padding-top:14px; border-top:1px dashed var(--linea); }
+  .rsvp-restriccion[hidden], .rsvp-otra[hidden]{ display:none !important; }
+  .rsvp .marco-rsvp p.rsvp-pregunta{ margin:0 0 10px; font-size:16.5px; color:var(--carbon); }
+  .rsvp-restriccion .rsvp-opcion input:checked + span{ background:rgba(147,161,122,0.22); border-color:var(--eucalipto); color:var(--eucalipto-2); }
+  .rsvp-otra{ margin-top:12px; }
+  .rsvp-comentario{ resize:vertical; min-height:72px; }
   .rsvp-opcion{ position:relative; display:block; cursor:pointer; }
   .rsvp-opcion input{ position:absolute; opacity:0; width:1px; height:1px; }
   .rsvp-opcion > span{
@@ -801,14 +807,16 @@
     }
 
     // ---- Paso 2: elegir y confirmar ----
-    function crearOpcion(persona, valor, texto){
+    const RESTRICCIONES = ['Vegano', 'Vegetariano', 'Sin restricciones', 'Otras'];
+
+    function crearOpcion(persona, valor, texto, prefijo){
       const label = document.createElement('label');
       label.className = 'rsvp-opcion';
       const input = document.createElement('input');
       input.type = 'radio';
-      input.name = 'rsvp-' + persona.id;
+      input.name = (prefijo || 'rsvp-') + persona.id;
       input.value = valor;
-      input.checked = persona.estado === valor;
+      input.checked = !prefijo && persona.estado === valor;
       input.addEventListener('change', actualizarEnviar);
       const span = document.createElement('span');
       const txt = document.createElement('span');
@@ -853,6 +861,8 @@
           opciones.className = 'rsvp-opciones';
           opciones.append(crearOpcion(p, 'Asiste', 'Asistiré'), crearOpcion(p, 'No asiste', 'No podré asistir'));
           fs.appendChild(opciones);
+          fs.appendChild(crearRestriccion(p));
+          fs.addEventListener('change', () => { sincronizarPersona(fs, p.id); actualizarEnviar(); });
         }
         contPersonas.appendChild(fs);
       });
@@ -862,10 +872,71 @@
       actualizarEnviar();
     }
 
+    // Pregunta de restricción alimentaria: aparece solo al elegir "Asistiré".
+    function crearRestriccion(p){
+      const id = String(p.id);
+      const caja = document.createElement('div');
+      caja.className = 'rsvp-restriccion';
+      caja.hidden = true;
+
+      const pregunta = document.createElement('p');
+      pregunta.className = 'rsvp-pregunta';
+      pregunta.id = 'rsvp-pregunta-' + id;
+      pregunta.textContent = '¿Tienes alguna restricción alimentaria?';
+
+      const grupo = document.createElement('div');
+      grupo.className = 'rsvp-opciones rsvp-opciones-restriccion';
+      grupo.setAttribute('role', 'radiogroup');
+      grupo.setAttribute('aria-labelledby', 'rsvp-pregunta-' + id);
+      RESTRICCIONES.forEach(r => grupo.appendChild(crearOpcion(p, r, r, 'restr-')));
+
+      const otra = document.createElement('div');
+      otra.className = 'rsvp-otra';
+      otra.hidden = true;
+      const lbl = document.createElement('label');
+      lbl.className = 'rsvp-label';
+      lbl.htmlFor = 'rsvp-comentario-' + id;
+      lbl.textContent = 'Cuéntanos cuál';
+      const area = document.createElement('textarea');
+      area.id = 'rsvp-comentario-' + id;
+      area.className = 'rsvp-input rsvp-comentario';
+      area.rows = 2;
+      area.maxLength = 300;
+      area.placeholder = 'Ej: celíaco, alergia a los frutos secos…';
+      area.addEventListener('input', actualizarEnviar);
+      otra.append(lbl, area);
+
+      caja.append(pregunta, grupo, otra);
+      return caja;
+    }
+
+    // Muestra la pregunta solo si la persona asiste, y el comentario solo si eligió "Otras".
+    function sincronizarPersona(fs, id){
+      const esc = CSS.escape(String(id));
+      const estado = fs.querySelector('input[name="rsvp-' + esc + '"]:checked');
+      const restr = fs.querySelector('input[name="restr-' + esc + '"]:checked');
+      const caja = fs.querySelector('.rsvp-restriccion');
+      const otra = fs.querySelector('.rsvp-otra');
+      caja.hidden = !(estado && estado.value === 'Asiste');
+      otra.hidden = !(restr && restr.value === 'Otras');
+    }
+
+    // Devuelve una respuesta por persona pendiente, o null si le falta algo por completar.
     function respuestasElegidas(){
       return pendientes().map(p => {
-        const elegido = formConfirmar.querySelector('input[name="rsvp-' + CSS.escape(String(p.id)) + '"]:checked');
-        return elegido ? { id: p.id, estado: elegido.value } : null;
+        const id = CSS.escape(String(p.id));
+        const elegido = formConfirmar.querySelector('input[name="rsvp-' + id + '"]:checked');
+        if(!elegido) return null;
+        if(elegido.value !== 'Asiste') return { id: p.id, estado: elegido.value, restriccion: '', comentario: '' };
+        const restr = formConfirmar.querySelector('input[name="restr-' + id + '"]:checked');
+        if(!restr) return null;
+        let comentario = '';
+        if(restr.value === 'Otras'){
+          const area = document.getElementById('rsvp-comentario-' + String(p.id));
+          comentario = area ? area.value.trim() : '';
+          if(!comentario) return null;
+        }
+        return { id: p.id, estado: 'Asiste', restriccion: restr.value, comentario: comentario };
       });
     }
 
@@ -892,14 +963,19 @@
       return div;
     }
 
+    function detalleRestriccion(r){
+      if(r.restriccion === 'Otras') return 'Otras: ' + r.comentario;
+      return r.restriccion;
+    }
+
     function revisar(){
       if(ocupado) return;
       const elegidas = respuestasElegidas();
       if(!elegidas.every(Boolean)){
-        mostrarEstado('Elige una opción para cada persona, por favor.', 'aviso-suave');
+        mostrarEstado('Completa las opciones de cada persona, por favor.', 'aviso-suave');
         return;
       }
-      const asisten = elegidas.filter(r => r.estado === 'Asiste').map(r => nombreDe(r.id));
+      const asisten = elegidas.filter(r => r.estado === 'Asiste').map(r => nombreDe(r.id) + ' — ' + detalleRestriccion(r));
       const noAsisten = elegidas.filter(r => r.estado === 'No asiste').map(r => nombreDe(r.id));
 
       // Navegadores sin <dialog>: confirmación nativa con el mismo contenido.
@@ -927,13 +1003,13 @@
       if(ocupado) return;
       const elegidas = respuestasElegidas();
       if(!elegidas.every(Boolean)){
-        mostrarEstado('Elige una opción para cada persona, por favor.', 'aviso-suave');
+        mostrarEstado('Completa las opciones de cada persona, por favor.', 'aviso-suave');
         return;
       }
       if(inputHp.value){ terminar(elegidas); return; }
 
       const cuerpo = {
-        respuestas: elegidas.map(r => ({ id: r.id, estado: r.estado })),
+        respuestas: elegidas.map(r => ({ id: r.id, estado: r.estado, restriccion: r.restriccion, comentario: r.comentario })),
         website: inputHp.value
       };
 

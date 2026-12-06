@@ -16,17 +16,17 @@ index.html  ──GET ?action=buscar&q=…──▶  Apps Script (Code.gs)  ─�
    - Ubicación de importación: **Reemplazar hoja actual**.
    - Tipo de separador: **Coma**.
 3. Cambia el nombre de la pestaña a **`Invitados`** (doble clic en la pestaña de abajo). Tiene que llamarse exactamente así.
-4. Revisa que la fila 1 tenga estas columnas, escritas igual (con tildes):
+4. Revisa que la fila 1 tenga estas columnas, escritas igual (con tildes). El script las busca por nombre, así que el orden no importa:
 
-   | ID | Nombre | Apellido | Grupo | Confirmación | Fecha respuesta | Comentario |
-   |----|--------|----------|-------|--------------|-----------------|------------|
+   | ID | Nombre | Apellido | Grupo | Confirmación | Restricción | Fecha respuesta | Comentario |
+   |----|--------|----------|-------|--------------|-------------|-----------------|------------|
 
 5. Borra las filas de ejemplo y agrega a los invitados reales:
    - **ID**: único por persona (001, 002…). Si Sheets lo convierte en 1, 2… no pasa nada; lo importante es que no se repita. Para mantener los ceros, selecciona la columna A y usa **Formato › Número › Texto sin formato** antes de escribir.
    - **Nombre** y **Apellido**: tal como aparecerán en la invitación. La búsqueda no distingue mayúsculas ni tildes.
    - **Grupo**: las personas que confirman juntas (pareja, familia) llevan el mismo código, por ejemplo `GRUPO01`. Si alguien va solo, ponle un grupo propio o déjalo vacío.
    - **Confirmación**: `Pendiente`. El script escribe `Asiste` o `No asiste`.
-   - **Fecha respuesta** y **Comentario**: vacíos. El script completa la fecha; la columna Comentario queda vacía porque la página ya no pide comentarios.
+   - **Restricción**, **Fecha respuesta** y **Comentario**: vacíos; los completa el script (ver *Restricción alimentaria* más abajo).
 
 > Si dos invitados de grupos distintos se llaman igual (mismo nombre y apellido), la página les pedirá más precisión y no podrán confirmar. Agrega el segundo apellido a uno de ellos para diferenciarlos.
 
@@ -70,9 +70,29 @@ Mientras la constante tenga el texto de ejemplo, la página muestra *"La confirm
 1. Abre en el navegador la URL del script con una búsqueda:
    `https://script.google.com/macros/s/AKfycb…/exec?action=buscar&q=Camila%20Perez`
    Debe responder algo como `{"ok":true,"resultados":[{"id":"001",…},{"id":"002",…}]}`.
-2. Abre la página, ve a **¿Nos acompañas?**, busca a un invitado de prueba, confirma y revisa que la fila se actualice en la planilla con el estado y la fecha.
+2. Abre la página, ve a **¿Nos acompañas?**, busca a un invitado de prueba, confirma y revisa que la fila se actualice en la planilla con el estado, la restricción y la fecha.
 3. Vuelve a buscar a la misma persona: debe aparecer como *Confirmación registrada* y ya no se puede cambiar desde la página.
-4. Si fue una prueba, devuelve esa fila a `Pendiente` y borra la fecha.
+4. Si fue una prueba, devuelve esa fila a `Pendiente` y borra la restricción, la fecha y el comentario.
+
+## Restricción alimentaria
+
+Cuando alguien elige **Asistiré**, la página le pregunta *¿Tienes alguna restricción alimentaria?* con cuatro opciones:
+
+| Respuesta en la página | Columna **Restricción** | Columna **Comentario** |
+|---|---|---|
+| Vegano | `Vegano` | vacío |
+| Vegetariano | `Vegetariano` | vacío |
+| Sin restricciones | `Sin restricciones` | vacío |
+| Otras | `Otras` | lo que la persona escribió (obligatorio, hasta 300 caracteres) |
+
+Quien elige **No podré asistir** no ve la pregunta y ambas columnas quedan vacías.
+
+> **Para activar este cambio en una planilla que ya está funcionando, en este orden:**
+> 1. Agrega la columna **`Restricción`** en la fila 1 (por ejemplo, una columna nueva a la derecha de *Confirmación*). Sin ella, el script nuevo no puede buscar ni guardar.
+> 2. Publica la página nueva (merge a `main`, Vercel la sube sola).
+> 3. Pega el nuevo `Code.gs` y vuelve a implementar con *Nueva versión* (ver más abajo).
+>
+> Si implementas el script antes de publicar la página, quien elija *Asistiré* en la página antigua recibirá un error, porque esa versión no envía la restricción.
 
 ## Las confirmaciones son definitivas
 
