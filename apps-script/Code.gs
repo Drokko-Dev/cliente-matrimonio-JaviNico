@@ -2,14 +2,17 @@
  * Confirmación de asistencia (RSVP) — Matrimonio Javiera & Nicolás
  *
  * Web app de Google Apps Script que lee y escribe la hoja "Invitados".
- * Columnas esperadas (fila 1, en este orden):
- *   ID | Nombre | Apellido | Grupo | Confirmación | Fecha respuesta | Comentario
+ * Columnas esperadas en la fila 1 (se buscan por nombre, el orden no importa):
+ *   ID | Nombre | Apellido | Grupo | Confirmación | Restricción | Fecha respuesta | Comentario
  *
  * GET  ?action=buscar&q=<nombre apellido>
  *      -> { ok:true, resultados:[{ id, nombre, apellido, estado }] }
  *         Devuelve como máximo los integrantes de UN grupo. Nunca la lista completa.
  * POST body (text/plain con JSON):
- *      { respuestas:[{ id, estado, comentario }] }   o directamente   [{ id, estado, comentario }]
+ *      { respuestas:[{ id, estado, restriccion, comentario }] }
+ *      - estado: "Asiste" o "No asiste".
+ *      - restriccion (solo si asiste): "Vegano", "Vegetariano", "Sin restricciones" u "Otras".
+ *      - comentario: obligatorio si restriccion es "Otras"; se ignora en los demás casos.
  *      -> { ok:true, actualizados:<n> }
  *      Las confirmaciones son definitivas: si alguna persona ya no está "Pendiente",
  *      responde { ok:false, bloqueado:true, error } y no escribe nada.
@@ -19,15 +22,17 @@
  */
 
 var HOJA = 'Invitados';
-var COLUMNAS = ['ID', 'Nombre', 'Apellido', 'Grupo', 'Confirmación', 'Fecha respuesta', 'Comentario'];
+var COLUMNAS = ['ID', 'Nombre', 'Apellido', 'Grupo', 'Confirmación', 'Restricción', 'Fecha respuesta', 'Comentario'];
 var ESTADOS_PERMITIDOS = ['Asiste', 'No asiste'];
 var ESTADO_POR_DEFECTO = 'Pendiente';
+var RESTRICCIONES = ['Vegano', 'Vegetariano', 'Sin restricciones', 'Otras'];
+var RESTRICCION_CON_COMENTARIO = 'Otras';
 
 var MIN_PALABRAS = 2;          // nombre y apellido...
 var MIN_CARACTERES = 5;        // ...o al menos 5 caracteres
 var MAX_LARGO_BUSQUEDA = 80;
 var MAX_RESPUESTAS = 20;       // tope de personas por envío
-var MAX_LARGO_COMENTARIO = 500;
+var MAX_LARGO_COMENTARIO = 300;
 
 /* ------------------------------------------------------------------ */
 /* Entradas HTTP                                                       */
@@ -172,8 +177,25 @@ function validarRespuestas_(respuestas) {
     if (ESTADOS_PERMITIDOS.indexOf(estado) === -1) {
       return { ok: false, error: 'Elige si asistirás o no para cada persona.' };
     }
+
+    // La restricción alimentaria solo aplica a quien asiste.
+    var restriccion = '';
+    var comentario = '';
+    if (estado === 'Asiste') {
+      restriccion = String(r.restriccion == null ? '' : r.restriccion).trim();
+      if (RESTRICCIONES.indexOf(restriccion) === -1) {
+        return { ok: false, error: 'Indica la restricción alimentaria de cada persona que asiste.' };
+      }
+      if (restriccion === RESTRICCION_CON_COMENTARIO) {
+        comentario = limpiarComentario_(r.comentario);
+        if (!comentario) {
+          return { ok: false, error: 'Cuéntanos cuál es la restricción alimentaria en el comentario.' };
+        }
+      }
+    }
+
     vistos[id] = true;
-    limpias.push({ id: id, estado: estado, comentario: limpiarComentario_(r.comentario) });
+    limpias.push({ id: id, estado: estado, restriccion: restriccion, comentario: comentario });
   }
   return { ok: true, respuestas: limpias };
 }
@@ -208,6 +230,7 @@ function guardar_(respuestas) {
   respuestas.forEach(function (r) {
     var numFila = porId[r.id].numFila;
     hoja.getRange(numFila, col['Confirmación'] + 1).setValue(r.estado);
+    hoja.getRange(numFila, col['Restricción'] + 1).setValue(r.restriccion);
     hoja.getRange(numFila, col['Fecha respuesta'] + 1).setValue(ahora).setNumberFormat('dd/MM/yyyy HH:mm');
     hoja.getRange(numFila, col['Comentario'] + 1).setValue(r.comentario);
   });
@@ -260,7 +283,7 @@ function claveGrupo_(fila) {
 function normalizar_(texto) {
   return String(texto == null ? '' : texto)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9ñ' -]/g, ' ')
     .replace(/[-']/g, ' ')
