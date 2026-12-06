@@ -6,7 +6,8 @@
  *   ID | Nombre | Apellido | Grupo | Confirmación | Restricción | Fecha respuesta | Comentario
  *
  * GET  ?action=buscar&q=<nombre apellido>
- *      -> { ok:true, resultados:[{ id, nombre, apellido, estado }] }
+ *      -> { ok:true, resultados:[{ id, nombre, apellido, estado, restriccion }] }
+ *         restriccion solo viene con valor si la persona ya confirmó "Asiste" (nunca el comentario).
  *         Devuelve como máximo los integrantes de UN grupo. Nunca la lista completa.
  * POST body (text/plain con JSON):
  *      { respuestas:[{ id, estado, restriccion, comentario }] }
@@ -129,7 +130,15 @@ function buscar_(texto) {
   var resultados = datos.filas
     .filter(function (fila) { return claveGrupo_(fila) === claves[0]; })
     .map(function (fila) {
-      return { id: fila.id, nombre: fila.nombre, apellido: fila.apellido, estado: fila.estado };
+      // Se devuelve la opción de restricción elegida, pero no el comentario de "Otras",
+      // que puede contener información de salud y lo vería cualquiera que busque el nombre.
+      return {
+        id: fila.id,
+        nombre: fila.nombre,
+        apellido: fila.apellido,
+        estado: fila.estado,
+        restriccion: fila.estado === 'Asiste' ? fila.restriccion : ''
+      };
     });
 
   return { ok: true, resultados: resultados };
@@ -262,7 +271,9 @@ function leerHoja_() {
     var id = String(v[columnas['ID']]).trim();
     if (!id) continue;
     var estado = String(v[columnas['Confirmación']]).trim();
+    var restriccion = String(v[columnas['Restricción']]).trim();
     filas.push({
+      restriccion: RESTRICCIONES.indexOf(restriccion) !== -1 ? restriccion : '',
       numFila: i + 1,
       id: id,
       nombre: String(v[columnas['Nombre']]).trim(),

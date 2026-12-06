@@ -856,6 +856,14 @@
           estadoTxt.textContent = p.estado === 'Asiste' ? '✓ Asistirá' : 'No asistirá';
           previo.append('Confirmación registrada: ', estadoTxt);
           fs.appendChild(previo);
+          if(p.estado === 'Asiste' && p.restriccion){
+            const restr = document.createElement('p');
+            restr.className = 'rsvp-previo';
+            const restrTxt = document.createElement('strong');
+            restrTxt.textContent = p.restriccion;
+            restr.append('Restricción alimentaria: ', restrTxt);
+            fs.appendChild(restr);
+          }
         } else {
           const opciones = document.createElement('div');
           opciones.className = 'rsvp-opciones';
