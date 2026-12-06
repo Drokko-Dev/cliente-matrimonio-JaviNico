@@ -1,0 +1,11 @@
+{
+  "headers": [
+    {
+      "source": "/matrimonio.ics",
+      "headers": [
+        { "key": "Content-Type", "value": "text/calendar; charset=utf-8" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Matrimonio-Javiera-Nicolas.ics\"" }
+      ]
+    }
+  ]
+}

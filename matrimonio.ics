@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//JavieraNicolas//Boda//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:matrimonio-javiera-nicolas-20270327@matrimonio-javi-nico.vercel.app
+DTSTAMP:20261205T000000Z
+DTSTART:20270327T210000Z
+DTEND:20270328T060000Z
+SUMMARY:Matrimonio de Javiera y Nicolás
+DESCRIPTION:Ceremonia y recepción en Casa Granada\, Paine. ¡Te esperamos!
+LOCATION:Casa Granada\, Paine\, Región Metropolitana\, Chile
+URL:https://matrimonio-javi-nico.vercel.app
+END:VEVENT
+END:VCALENDAR
